@@ -421,3 +421,11 @@ Development-only profile portrait/outfit/badge/scorecard-theme prototypes and Mo
 - Added per-hole par and total par to solo and multiplayer scorecards. Extended mowing, foliage, putting turf, cup, and edge details across all 18 holes.
 
 - Kept the course renderer alive across hole transitions, reduced touch-device rendering load, and added a restore option for interrupted graphics. Private leaderboard rounds wait for the finished score before advancing.
+
+## November 28, 2026 — Controls and course audit
+
+- Fixed mini-green input restoration and expanded the ball’s touch pickup area.
+- Prevented overlapping mobile swing controls and improved foreground bank visibility.
+- Added factual full-shot results and paused/input-locked swing protection; removed strategy notes.
+- Added all-course approach-reward and input regressions; 261 tests and production build pass.
+- Recorded visual review and remaining device-testing limits in docs/audit-2026-11-28/README.md.

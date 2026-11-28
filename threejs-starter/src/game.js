@@ -1,3 +1,4 @@
+import {beginShotFeedback,recordLanding,finishShotFeedback} from './shot-feedback.js';
 import {puttingCupContact,rollCupLip,puttingCupRadius} from './putting-cup.js';
 import {courseWoodland} from './course-woodland.js';
 import {strategicTrees,treeContact,ellipsoidHit} from './hole-nine-trees.js';
@@ -55,7 +56,7 @@ function recordGroupShot(g,input){
  const {hole,mini,strokes,putts,angle,time,club,lie,greenRevision,shotStyle}=g;
  g.groupReplay={start:{v:1,mode:'ready',hole,mini,strokes,putts,angle,time,club,lie,greenRevision,shotStyle,ball:{...g.ball}},input};
 }
-export function swing(g,power,accuracy){if(g.mode!=='ready'||g.mini)return;power=Math.max(0,Math.min(1,power));accuracy=Math.max(-1,Math.min(1,accuracy));const rawAccuracy=accuracy;recordGroupShot(g,{type:'shot',power,accuracy});accuracy=strikeAccuracy(g.club,accuracy);g.freeCamera=false;g.cameraGesture=false;g.origin={...g.ball};g.strokes++;g.history.push({type:'shot',origin:{...g.ball},power,accuracy:rawAccuracy,club:g.club,shotStyle:g.shotStyle??'normal'});const a=g.angle+accuracy*.06,launch=shotLaunch(g,power,a);Object.assign(g.ball,{vx:Math.sin(a)*launch.horizontal,vy:launch.vertical,vz:-Math.cos(a)*launch.horizontal});const miss=Math.abs(accuracy);
+export function swing(g,power,accuracy){if(g.paused||g.inputLocked||g.mode!=='ready'||g.mini)return;beginShotFeedback(g);power=Math.max(0,Math.min(1,power));accuracy=Math.max(-1,Math.min(1,accuracy));const rawAccuracy=accuracy;recordGroupShot(g,{type:'shot',power,accuracy});accuracy=strikeAccuracy(g.club,accuracy);g.freeCamera=false;g.cameraGesture=false;g.origin={...g.ball};g.strokes++;g.history.push({type:'shot',origin:{...g.ball},power,accuracy:rawAccuracy,club:g.club,shotStyle:g.shotStyle??'normal'});const a=g.angle+accuracy*.06,launch=shotLaunch(g,power,a);Object.assign(g.ball,{vx:Math.sin(a)*launch.horizontal,vy:launch.vertical,vz:-Math.cos(a)*launch.horizontal});const miss=Math.abs(accuracy);
  g.spin=2*accuracy*(miss+.7*(1-miss)**5);g.trail=[[g.ball.x,g.ball.y,g.ball.z]];g.trailTime=g.time;emitSound(g,clubSound(g.club,power),Math.max(.25,Math.sqrt(power)));g.mode='flight';g.waterCrossing=null;g.rollStarted=null;g.settle=0;g.message='Ball in flight'}
 export function putt(g,dx,dz,percent){if(g.paused||!g.mini||g.mode!=='ready'||Math.hypot(dx,dz)<.001||(percent!==undefined&&percent<1))return;recordGroupShot(g,{type:'putt',dx,dz,percent});g.freeCamera=false;g.cameraGesture=false;if(!g.pull||!g.puttCameraAnchor)g.puttCameraAnchor={x:g.ball.x,z:g.ball.z,angle:g.angle};g.origin={...g.ball};g.strokes++;g.putts++;g.history.push({type:'putt',origin:{...g.ball},dx,dz,percent});const l=Math.hypot(dx,dz),s=percent===undefined?Math.min(20,l*1.5):puttInfo(percent).speed;if(l){g.ball.vx=dx/l*s;g.ball.vz=dz/l*s}g.trail=[[g.ball.x,g.ball.y,g.ball.z]];g.trailTime=g.time;emitSound(g,'putt',Math.max(.15,Math.sqrt((percent??50)/100)));g.mode='rolling';g.message='Putting';}
 function waterBoundary(previous,ball,hole){
@@ -90,6 +91,7 @@ export const WATER_ENTRY_SECONDS=1.2;
 
 function enterWater(g,y){
  const {x,z}=g.ball,rolling=g.mode==='rolling';
+ if(!g.mini)finishShotFeedback(g,'Water',1);
  const drop=g.mini?null:backOnLineDrop(g);
  g.waterEntry={x,y,z,started:g.time,kind:rolling?'ripple':'splash',drop};
  Object.assign(g.ball,{y,vx:0,vy:0,vz:0});
@@ -124,6 +126,7 @@ function resetAfterPenalty(g,position,message){
 }
 
 function penalty(g,reason){
+ if(!g.mini)finishShotFeedback(g,reason,1);
  emitSound(g,'penalty');
  g.strokes++;
  resetAfterPenalty(g,g.origin,reason+' · +1 penalty, replay from previous lie');
@@ -161,7 +164,7 @@ export function step(g,dt=DT){if(g.paused)return;g.time+=dt;const b=g.ball;if(g.
      return;
    }
  }
- if(b.y<=ground){b.y=ground;if(tryFullShotCup(g,previous))return;if(b.vy< -1){emitSound(g,landingSound(surface),Math.min(1,-b.vy/12));b.vy=-b.vy*(surface==='Sand'?.05:.16);b.vx*=.38;b.vz*=.38}else{b.vy=0;if(g.mode!=='rolling')g.rollStarted=g.time;g.mode='rolling';g.message='Ball rolling';const friction=surface==='Sand'?9:surface==='Waste sand'?8:surface==='Rough'?7:surface==='Green'?1.8:4.5;const v=Math.hypot(b.vx,b.vz),f=Math.max(0,1-friction*dt/Math.max(v,.01));b.vx*=f;b.vz*=f;if(v>.1){b.vx-=(height(b.x+.1,b.z,g.hole)-height(b.x-.1,b.z,g.hole))/.2*9.81*dt;b.vz-=(height(b.x,b.z+.1,g.hole)-height(b.x,b.z-.1,g.hole))/.2*9.81*dt}if(v<.18){g.settle+=dt;if(g.settle>.35){b.vx=b.vz=0;g.lie=surface;g.mode='ready';if(surface==='Sand')g.club='Sand wedge';alignForPlay(g);g.message=surface+' · ready for your next shot';if(surface==='Green'){g.mode='green-arrival';g.greenRevealAt=g.time+(g.hole===11?1.4:.9);g.message='Ball settled on the green · revealing the putting hole…'}}}else g.settle=0}}
+ if(b.y<=ground){b.y=ground;recordLanding(g);if(tryFullShotCup(g,previous))return;if(b.vy< -1){emitSound(g,landingSound(surface),Math.min(1,-b.vy/12));b.vy=-b.vy*(surface==='Sand'?.05:.16);b.vx*=.38;b.vz*=.38}else{b.vy=0;if(g.mode!=='rolling')g.rollStarted=g.time;g.mode='rolling';g.message='Ball rolling';const friction=surface==='Sand'?9:surface==='Waste sand'?8:surface==='Rough'?7:surface==='Green'?1.8:4.5;const v=Math.hypot(b.vx,b.vz),f=Math.max(0,1-friction*dt/Math.max(v,.01));b.vx*=f;b.vz*=f;if(v>.1){b.vx-=(height(b.x+.1,b.z,g.hole)-height(b.x-.1,b.z,g.hole))/.2*9.81*dt;b.vz-=(height(b.x,b.z+.1,g.hole)-height(b.x,b.z-.1,g.hole))/.2*9.81*dt}if(v<.18){g.settle+=dt;if(g.settle>.35){b.vx=b.vz=0;g.lie=surface;finishShotFeedback(g,surface);g.mode='ready';if(surface==='Sand')g.club='Sand wedge';alignForPlay(g);g.message=surface+' · ready for your next shot';if(surface==='Green'){g.mode='green-arrival';g.greenRevealAt=g.time+(g.hole===11?1.4:.9);g.message='Ball settled on the green · revealing the putting hole…'}}}else g.settle=0}}
 }
 export function stepMini(g,dt){const b=g.ball,r=mini.radius;if(g.mode==='holed')return;
  if(g.cupLip){
@@ -259,7 +262,7 @@ export function landingSound(surface){return surface==='Sand'||surface==='Waste 
 
 // A regulation-size cup captures only a slow grounded shot crossing its centre.
 // The generous miniature cup and approach mapping never decide a full-shot hole-out.
-export function tryFullShotCup(g,previous=g.ball){const b=g.ball,c=getCourse(g.hole),pin=pinFor(g,c);if(g.mini||g.strokes<1||!g.history.some(h=>h.type==='shot')||lie(b.x,b.z,g.hole)!=='Green'||Math.hypot(b.vx,b.vz)>1.8||Math.abs(b.vy)>1.8||b.y>height(b.x,b.z,g.hole)+c.ballRadius+.02)return false;const dx=b.x-previous.x,dz=b.z-previous.z,t=Math.max(0,Math.min(1,((pin.x-previous.x)*dx+(pin.z-previous.z)*dz)/(dx*dx+dz*dz||1))),distance=Math.hypot(previous.x+dx*t-pin.x,previous.z+dz*t-pin.z);if(distance>.054)return false;g.holeOut={x:pin.x,z:pin.z,club:g.club};g.mini=true;g.trail=[];b.x=miniCup(g).x;b.z=miniCup(g).z;b.y=miniHeight(g.hole,b.x,b.z)+mini.radius;b.vx=b.vy=b.vz=0;g.mode='sinking';g.finish={x:b.x,z:b.z,started:g.time};g.message='Holed from the course!';return true}
+export function tryFullShotCup(g,previous=g.ball){const b=g.ball,c=getCourse(g.hole),pin=pinFor(g,c);if(g.mini||g.strokes<1||!g.history.some(h=>h.type==='shot')||lie(b.x,b.z,g.hole)!=='Green'||Math.hypot(b.vx,b.vz)>1.8||Math.abs(b.vy)>1.8||b.y>height(b.x,b.z,g.hole)+c.ballRadius+.02)return false;const dx=b.x-previous.x,dz=b.z-previous.z,t=Math.max(0,Math.min(1,((pin.x-previous.x)*dx+(pin.z-previous.z)*dz)/(dx*dx+dz*dz||1))),distance=Math.hypot(previous.x+dx*t-pin.x,previous.z+dz*t-pin.z);if(distance>.054)return false;finishShotFeedback(g,'Holed');g.holeOut={x:pin.x,z:pin.z,club:g.club};g.mini=true;g.trail=[];b.x=miniCup(g).x;b.z=miniCup(g).z;b.y=miniHeight(g.hole,b.x,b.z)+mini.radius;b.vx=b.vy=b.vz=0;g.mode='sinking';g.finish={x:b.x,z:b.z,started:g.time};g.message='Holed from the course!';return true}
 
 export function resolveCourseFlagstick(g,previous,dt=DT){if(g.mini||g.strokes<1||!['flight','rolling'].includes(g.mode))return false;const c=getCourse(g.hole),pin=pinFor(g,c),base=height(pin.x,pin.z,g.hole)+flagstick.baseOffset,b=g.ball;
  // Slow grounded balls can drop through the cup with the pin in; the existing honest cup test decides capture.

@@ -5,6 +5,13 @@ import {miniCup} from './cups.js';
 import {miniHeight} from './mini-surfaces.js';
 import {putt,mini,puttInfo} from './game.js';
 
+// Keep the pickup target usable when the overview makes the actual ball tiny.
+export function isPuttPickup(ball,camera,rect,clientX,clientY){
+ const p=new Vector3(ball.x,ball.y,ball.z).project(camera);
+ if(p.z< -1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1)return false;
+ const x=rect.left+(p.x+1)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2;
+ return Math.hypot(clientX-x,clientY-y)<=28;
+}
 export function pullback(start,end,angle){
   const pixels=Math.hypot(end.sx-start.sx,end.sy-start.sy);
   let x=start.x-end.x,z=start.z-end.z;

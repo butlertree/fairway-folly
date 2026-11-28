@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Raycaster,Vector3,Plane,Mesh} from 'three';
-import {terrainRaycast} from './terrain-pick.js';
+import {Raycaster,Vector3,Plane,Mesh,PlaneGeometry,MeshBasicMaterial} from 'three';
+import {terrainRaycast,inputRaycast} from './terrain-pick.js';
 import {height} from './course.js';
 import {createGame,clubs,swing,shotLaunch,carryYards} from './game.js';
 import {turnSnapshot,matchGame} from './multiplayer-state.js';
@@ -28,4 +28,19 @@ test('saved low shot selection restores without resetting locked power',()=>{
  const g=createGame(17);g.shotStyle='low';g.power=.7;
  const snapshot=turnSnapshot(g),restored=matchGame({hole:17,scores:[],snapshot,weather:'calm',layout:0},'tester');
  assert.equal(restored.shotStyle,'low');assert.equal(restored.power,.7);
+});
+
+test('course to green transition restores putting input on the reused mesh for every hole',async()=>{
+ const {applyProps}=await import('@react-three/fiber');
+ for(let hole=1;hole<=18;hole++){
+  const mesh=new Mesh(new PlaneGeometry(2500,2500),new MeshBasicMaterial());
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=2;mesh.updateMatrixWorld();
+  applyProps(mesh,{raycast:inputRaycast({hole,mini:false})});
+  applyProps(mesh,{raycast:inputRaycast({hole,mini:true})});
+  assert.equal(mesh.raycast,Mesh.prototype.raycast);
+  const hits=new Raycaster(new Vector3(0,10,0),new Vector3(0,-1,0)).intersectObject(mesh);
+  assert.ok(hits.length>0,`hole ${hole} accepts putting input`);
+  assert.ok(Math.abs(hits[0].point.y-2)<1e-8);
+  mesh.geometry.dispose();mesh.material.dispose();
+ }
 });

@@ -1,4 +1,4 @@
-import {Vector3} from 'three';
+import {Vector3,Mesh} from 'three';
 import {courseHit} from './aim.js';
 import {height} from './course.js';
 // Full-course input must intersect the heightfield, not a plane below an uphill ray.
@@ -9,3 +9,6 @@ export function terrainRaycast(hole){return function(raycaster,intersections){
  if(distance<raycaster.near||distance>raycaster.far)return;
  intersections.push({distance,point,object:this});
 }}
+
+// R3F ignores undefined props: explicitly restore the plane picker on the green.
+export function inputRaycast(game){return game.mini?Mesh.prototype.raycast:terrainRaycast(game.hole)}
