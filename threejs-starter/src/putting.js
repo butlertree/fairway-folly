@@ -35,18 +35,11 @@ export function puttingCameraPose(game,aspect=16/9){
     return framePullback(game,game.puttCameraAnchor.view,aspect);
   }
   const b=((game.pull||game.mode==='rolling')?game.puttCameraAnchor:null)??{x:game.ball.x,z:game.ball.z,angle:game.angle};
-  if(game.mode==='rolling'&&puttInfo(game.history?.at(-1)?.percent??game.puttPower).distance>6){const angle=b.angle,target=[0,.5,0],position=[-Math.sin(angle)*18,23,Math.cos(angle)*18],points=greenOutline(game.hole).map(p=>[p.x,miniHeight(game.hole,p.x,p.z)+.6,p.z]);points.push([game.ball.x,game.ball.y,game.ball.z]);return {position:fitPuttingPoints(position,target,points,aspect),target}}
+  if(game.mode==='rolling'){const cup=miniCup(game),target=[(b.x+cup.x)/2,miniHeight(game.hole,b.x,b.z), (b.z+cup.z)/2],position=[target[0]-Math.sin(b.angle)*18,target[1]+23,target[2]+Math.cos(b.angle)*18],points=[[b.x,miniHeight(game.hole,b.x,b.z)+.6,b.z],[cup.x,miniHeight(game.hole,cup.x,cup.z)+.6,cup.z],[game.ball.x,game.ball.y,game.ball.z]];return {position:fitPuttingPoints(position,target,points,aspect),target}}
+
   const distance=Math.hypot(b.x-miniCup(game).x,b.z-miniCup(game).z),back=Math.max(5,Math.min(12,distance*.55)),ahead=Math.min(3,distance*.4),dx=Math.sin(b.angle),dz=-Math.cos(b.angle);
   let position=[b.x-dx*back,4.5+back*.15,b.z-dz*back];
   const y=miniHeight(game.hole,b.x,b.z);position[1]+=y;
-  if(game.hole!==1)return frameAddress(game,{position,target:[b.x+dx*ahead,y+.3,b.z+dz*ahead]},aspect);
-  const tower={x:0,z:6.5},nearTower=Math.hypot(b.x,b.z-tower.z)<2.2;
-  if(nearTower)position[1]=1.8; // Look through the arch instead of down through its roof.
-  else {
-    const blocked=p=>{const vx=b.x-p[0],vz=b.z-p[2],t=Math.max(0,Math.min(1,((tower.x-p[0])*vx+(tower.z-p[2])*vz)/(vx*vx+vz*vz)));return Math.hypot(p[0]+t*vx-tower.x,p[2]+t*vz-tower.z)<2.15};
-    const side=b.x>=0?1:-1;
-    for(let i=1;i<=3&&blocked(position);i++)position=[b.x-dx*back-dz*4*i*side,position[1],b.z-dz*back+dx*4*i*side];
-  }
   return frameAddress(game,{position,target:[b.x+dx*ahead,y+.3,b.z+dz*ahead]},aspect);
 }
 

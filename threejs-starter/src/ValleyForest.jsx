@@ -1,9 +1,10 @@
 import {useFrame} from '@react-three/fiber';
 import {scenicWindAt} from './wind';
+import {getCourse} from './course.js';
 import {courseWoodland} from './course-woodland';
 import React,{useMemo,useEffect,useRef} from 'react';import * as THREE from 'three';
 import {treeCrowns,treeShape} from './hole-nine-trees';
-export function ValleyForest({hole=9,game}){const trees=useMemo(()=>courseWoodland(hole),[hole]),trunks=useRef(),crowns=useRef([]),sway=useMemo(()=>({value:new THREE.Vector3()}),[]),reduced=useMemo(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false,[]);
+export function ValleyForest({hole=9,game,nearGreen=false}){const trees=useMemo(()=>{const c=getCourse(hole);return courseWoodland(hole).filter(t=>!nearGreen||Math.hypot((t.x-c.pin.x)/c.green.rx,(t.z-c.pin.z)/c.green.rz)<2.65)},[hole,nearGreen]),trunks=useRef(),crowns=useRef([]),sway=useMemo(()=>({value:new THREE.Vector3()}),[]),reduced=useMemo(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false,[]);
 useFrame(()=>{if(!game||reduced)return;const w=scenicWindAt(game.wind,game.time);sway.value.set(w.x,w.z,game.time)});
 const dress=useMemo(()=>shader=>{
  shader.uniforms.woodlandWind=sway;

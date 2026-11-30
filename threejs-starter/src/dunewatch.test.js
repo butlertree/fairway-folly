@@ -1,3 +1,4 @@
+import {playNaturalApproach,finishNaturalGreen} from './natural-test-helpers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {alignForPlay,canTapIn,createGame,getCourse,height,lie,putt,step,swing,tapIn,yardsToPin} from './game.js';
@@ -69,34 +70,12 @@ test('a shot can first land left of the green and bounce across onto the putting
  assert.equal(game.treeHits??0,0);
 });
 
-test('a drive and a direct iron leave a playable tap-in for birdie',()=>{
+test('a drive and a controlled iron leave a real putting route for birdie',()=>{
  const game=drive();
- shot(game,'7 iron',16,course.pin.z,.98);
- assert.ok(game.mini&&canTapIn(game));
- assert.ok(tapIn(game));
+ playNaturalApproach(game);
+ assert.ok(game.mini);
+ finishNaturalGreen(game);
  settle(game);
  assert.equal(game.mode,'holed');
  assert.equal(game.strokes,3);
-});
-
-test('the high shelf leaves a soft downhill putt and the low shelf supports a firmer uphill flower-pot bank',()=>{
- const high=drive();
- shot(high,'7 iron',-12,course.pin.z,1);
- assert.ok(miniHeight(hole,high.ball.x,high.ball.z)>.25);
- putt(high,Math.sin(1.99769139),Math.cos(1.99769139),22);
- settle(high);
- assert.equal(high.mode,'holed');
- assert.equal(high.strokes,3);
-
- const low=drive();
- shot(low,'7 iron',19,course.pin.z,.98);
- assert.ok(miniHeight(hole,low.ball.x,low.ball.z)< -.25);
- const angle=-1.47313308;
- const direction={x:Math.sin(angle),z:Math.cos(angle)};
- assert.equal(firstPuttContact(low,direction,27).type,'bumper');
- putt(low,direction.x,direction.z,73);
- settle(low);
- assert.equal(low.mode,'holed');
- assert.equal(low.strokes,3);
- assert.ok(low.soundEvents.some(e=>e.type==='stone-bank'));
 });

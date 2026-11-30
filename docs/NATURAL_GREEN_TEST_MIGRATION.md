@@ -1,0 +1,66 @@
+# Natural green regression coverage
+
+The natural-green redesign removes miniature boards, props, wall bounces, central-only cups, and compressed approach distances. Their assertions are replaced by natural-greens.test.js and course-experience.test.js: all 18 surfaces, 72 distinct pins, true-scale mapping, near-cup capture, runoff, save migration, and camera framing. Full-shot, score, recovery, multiplayer and input tests remain active.
+
+Retired assertions (available in git history):
+
+- alderwater.test.js: the front shelf returns an underhit putt and supports two one-putt routes
+- boulder-split.test.js: Hole 11 has no outward downhill grade beside the playable rim
+- boulder-split.test.js: Hole 11 has a one-putt line from eight representative wide approach lies
+- boulder-split.test.js: the far sandstone elbow also banks a putt into the cup
+- boulder-split.test.js: a real short hybrid approach leaves the cup screened and a makeable bank
+- cedarfall.test.js: three actual approach lies offer a cedar bank, an open-slope line and a rear bank
+- central-greens.test.js: all nine mini cups are central while full-size flag placements remain varied
+- central-greens.test.js: a close approach from any side of any flag leaves a short direct putt, not a shared start
+- central-greens.test.js: near and edge approaches retain distinct distances and quadrants across every green
+- central-greens.test.js: mapped actual green landings are safe and maintain meaningful approach distance
+- central-greens.test.js: center putting area is clear of planters, banks and every moving gate sweep
+- central-greens.test.js: terrace slope is shared, rolls a timid uphill putt back, and allows a paced climb
+- central-greens.test.js: curved crossing has a real bridge path, exposed water penalty and a dry outside route
+- central-greens.test.js: old saved matches migrate to the central cup without losing strokes or putting history
+- central-greens.test.js: tap-in is withheld when the mini-green hazard blocks the direct line
+- central-greens.test.js: an unplayed ball at the new central cup cannot award a hole
+- central-greens.test.js: the connected channel reaches the cliff and old wet lies restore without a stroke
+- creekbank.test.js: Creekbank Terrace leaves clean close putts and playable starts from every direction
+- creekbank.test.js: a putt rebounds off the creekside stone wall and comes to a playable rest
+- creekbank.test.js: the culvert threads a centered putt and rebounds a miss into a stone foot
+- creekbank.test.js: each of the four gates offers a direct putt to the cup with the right break and pace
+- dunewatch.test.js: the high shelf leaves a soft downhill putt and the low shelf supports a firmer uphill flower-pot bank
+- game.test.js: actual vertical windmill blade moves stationary ball
+- game.test.js: walls rebound at visible surface
+- game.test.js: chosen putt power predicts free-roll distance
+- game.test.js: putting direction preview stops at the actual shaped bank
+- game.test.js: two to twenty-foot putts match their displayed roll distance
+- game.test.js: green plays as thirty feet long with approaches under thirty feet
+- game.test.js: bridge supports and slopes the ball; exposed stream costs a penalty
+- game.test.js: bridge can be crossed with a real putt without a phantom windmill
+- game.test.js: all shaped banks rebound at their visible shared outline
+- game.test.js: cascade garden has a paced downhill center route to the cup
+- game.test.js: cascade stepping stones rebound and its pool remains a real water hazard
+- game.test.js: all twelve fixed cups are clear of hazards and garden obstacles
+- game.test.js: moving mini-green gates displace a stationary ball using their rendered capsule
+- green-contours.test.js: course order alternates the last par three pair and keeps their complete designs together
+- green-contours.test.js: each contoured green has relief, a flat close-approach reward and level outer banks
+- green-contours.test.js: every new green produces real sideways break on a clear putt
+- green-contours.test.js: windmill has wider longer colliding blades and hole one has substantial woodland
+- green-contours.test.js: tap-in stays available on the flat reward area and is withheld on breaking slopes
+- green-contours.test.js: all requested greens have mixed rear groves, with hole six unchanged
+- green-contours.test.js: first green keeps the mill passage and forgiving west bank route level
+- green-contours.test.js: windmill blades clear the turf while remaining low enough to challenge a putt
+- mini-audit.test.js: all nine green outlines are convex, distinct and keep all 36 cups comfortably inside
+- mini-audit.test.js: every sampled legal resting area connects to the cup on all greens
+- mini-audit.test.js: moving gates leave open routes at five phases of all moving-gate greens
+- mini-audit.test.js: wall, bumper, bank-tip and bridge-edge rests allow a real escaping putt
+- mini-audit.test.js: exact bumper-center overlaps resolve instead of leaving a zero-normal trap
+- mini-audit.test.js: curved bridge side contact preserves which side the ball approached from
+- putting-polish.test.js: every turf opening has a uniform round edge that never overhangs the cup liner
+- putting-polish.test.js: crest and shoulder colors have a distinct luminance difference while leaving the physics unchanged
+- putting-polish.test.js: putting marker stops at the near face of a planter instead of aiming through it
+- putting-polish.test.js: putting marker respects capsule banks and the current moving gate phase
+- putting-polish.test.js: windmill marker stops on a blade but sees through a timed opening
+- putting-polish.test.js: putting marker stops on bridge curbs and exposed stream water
+- putting-polish.test.js: a longer putt frames every playable bank in both phone and desktop views
+- putting-polish.test.js: smooth camera transition keeps real bank putts in frame throughout rebounds
+- timberroot.test.js: a wider real approach can one-putt off the root despite a blocked direct line
+- timberroot.test.js: the cup sits on an open lane while the green rises on the sides
+- timberroot.test.js: opposite wide approaches can one-putt off their respective stone banks

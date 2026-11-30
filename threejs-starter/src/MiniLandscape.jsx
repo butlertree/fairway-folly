@@ -40,7 +40,7 @@ export function MiniLandscape({hole,cup={x:0,z:-12},game}){
 
  </>}
 export function GreenBank({x,z,w,d}){return <RoundedBox args={[w,.7,d]} radius={.12} smoothness={4} position={[x,.35,z]} castShadow receiveShadow><meshStandardMaterial color="#789451" roughness={.95}/></RoundedBox>}
-export function PuttingTurf({floor,hole=1}){const texture=useMemo(()=>turfTexture(true),[]);useEffect(()=>()=>texture.dispose(),[texture]);return <ContourTurf texture={texture} hole={hole}/>}
+export function PuttingTurf({floor,hole=1,layout=0}){const texture=useMemo(()=>turfTexture(true),[]);useEffect(()=>()=>texture.dispose(),[texture]);return <ContourTurf texture={texture} hole={hole} layout={layout}/>}
 
 export function roundedGreenShape(halfX=9,halfZ=15,r=3,path=new THREE.Shape()){path.moveTo(-halfX+r,-halfZ);path.lineTo(halfX-r,-halfZ);path.absarc(halfX-r,-halfZ+r,r,-Math.PI/2,0,false);path.lineTo(halfX,halfZ-r);path.absarc(halfX-r,halfZ-r,r,0,Math.PI/2,false);path.lineTo(-halfX+r,halfZ);path.absarc(-halfX+r,halfZ-r,r,Math.PI/2,Math.PI,false);path.lineTo(-halfX,-halfZ+r);path.absarc(-halfX+r,-halfZ+r,r,Math.PI,Math.PI*1.5,false);path.closePath();return path}
 export function greenShape(hole=1,offset=0,path=new THREE.Shape()){const p=offset?offsetOutline(hole,offset):greenOutline(hole);p.forEach((v,i)=>i?path.lineTo(v.x,v.z):path.moveTo(v.x,v.z));path.closePath();return path}
@@ -64,4 +64,4 @@ export function CurvedBanks({hole=1,game}){const shader=useRef(),{camera}=useThr
  diffuseColor.rgb*=.92+.12*top+.052*variation;
  `);shader.current=s}} color={hole===12?'#6f8350':hole===11?'#a19a6b':hole===3?'#b9b897':'#799852'} roughness={1}/></mesh>}
 
-function ContourTurf({texture,hole}){const geometry=useMemo(()=>{const data=turfMeshData(hole),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(data.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(data.colors,3));g.setIndex(data.index);g.computeVertexNormals();return g},[hole]);return <mesh geometry={geometry} receiveShadow><meshStandardMaterial vertexColors map={texture} bumpMap={texture} bumpScale={.007} roughness={.95} side={THREE.DoubleSide}/></mesh>}
+function ContourTurf({texture,hole,layout}){const geometry=useMemo(()=>{const data=turfMeshData(hole,88,layout),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(data.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(data.colors,3));g.setIndex(data.index);g.computeVertexNormals();return g},[hole,layout]);useEffect(()=>()=>geometry.dispose(),[geometry]);return <mesh geometry={geometry} receiveShadow><meshStandardMaterial vertexColors map={texture} bumpMap={texture} bumpScale={.007} roughness={.95} side={THREE.DoubleSide}/></mesh>}

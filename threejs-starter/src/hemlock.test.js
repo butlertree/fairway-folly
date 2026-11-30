@@ -1,3 +1,4 @@
+import {finishNaturalGreen} from './natural-test-helpers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,getCourse,height,lie,putt,step,swing,yardsToPin} from './game.js';
@@ -24,9 +25,7 @@ test('Hemlock Elbow gives a 230-yard valley layup and an uphill iron',()=>{
  assert.ok(height(course.pin.x,course.pin.z,hole)-game.ball.y>15);
  play(game,'7 iron',Math.atan2(course.pin.x-game.ball.x,game.ball.z-course.pin.z),.98);
  assert.equal(game.mini,true);
- assert.equal(gardenObstacles[hole].length,4);
- assert.ok(miniHeight(hole,.8,4)<miniHeight(hole,5,4)-.45);
- putt(game,Math.sin(-1.420585271179607),Math.cos(-1.420585271179607),26);
+ finishNaturalGreen(game);
  settle(game);
  assert.equal(game.mode,'holed');
  assert.equal(game.strokes,3);

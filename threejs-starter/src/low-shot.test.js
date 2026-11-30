@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Raycaster,Vector3,Plane,Mesh,PlaneGeometry,MeshBasicMaterial} from 'three';
 import {terrainRaycast,inputRaycast} from './terrain-pick.js';
 import {height} from './course.js';
+import {miniHeight} from './mini-surfaces.js';
 import {createGame,clubs,swing,shotLaunch,carryYards} from './game.js';
 import {turnSnapshot,matchGame} from './multiplayer-state.js';
 test('uphill rays on hole 17 select terrain even when they miss the old horizontal input plane',()=>{
@@ -37,10 +38,10 @@ test('course to green transition restores putting input on the reused mesh for e
   mesh.rotation.x=-Math.PI/2;mesh.position.y=2;mesh.updateMatrixWorld();
   applyProps(mesh,{raycast:inputRaycast({hole,mini:false})});
   applyProps(mesh,{raycast:inputRaycast({hole,mini:true})});
-  assert.equal(mesh.raycast,Mesh.prototype.raycast);
+  assert.notEqual(mesh.raycast,Mesh.prototype.raycast);
   const hits=new Raycaster(new Vector3(0,10,0),new Vector3(0,-1,0)).intersectObject(mesh);
   assert.ok(hits.length>0,`hole ${hole} accepts putting input`);
-  assert.ok(Math.abs(hits[0].point.y-2)<1e-8);
+  assert.ok(Math.abs(hits[0].point.y-miniHeight(hole,0,0))<1e-5);
   mesh.geometry.dispose();mesh.material.dispose();
  }
 });

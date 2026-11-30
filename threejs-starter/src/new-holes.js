@@ -1,3 +1,4 @@
+import {greenFraction as sharedGreenFraction,naturalOutline,FEET_PER_METRE} from './natural-greens.js';
 // Original championship-inspired routings. All full-size coordinates are metres.
 import {creekbankCenter,creekbankFraction} from './creekbank.js';
 import {edgeShape} from './landscape.js';
@@ -99,15 +100,8 @@ export const newHoles={
 export function organicFraction(x,z,p){const nx=(x-p.x)/p.rx,nz=(z-p.z)/p.rz,a=Math.atan2(nz,nx);return Math.hypot(nx,nz)/(1+.12*Math.sin(a*3+.8)+.06*Math.cos(a*5))}
 const greenRotation=c=>c.id===16?-.24:c.id===15?.08:c.id===14?-.06:c.id===6?-.35:.15;
 const greenEdge=angle=>1+.07*Math.sin(angle*3);
-export function newGreenOutline(c,segments=120){
- const a=greenRotation(c),cos=Math.cos(a),sin=Math.sin(a);
- return Array.from({length:segments+1},(_,i)=>{
-   const t=i/segments*Math.PI*2,r=greenEdge(t);
-   const x=c.green.rx*r*Math.cos(t),z=c.green.rz*r*Math.sin(t);
-   return {x:c.pin.x+x*cos+z*sin,z:c.pin.z-x*sin+z*cos};
- });
-}
-export function newGreenFraction(x,z,c){const dx=x-c.pin.x,dz=z-c.pin.z,a=greenRotation(c),nx=(dx*Math.cos(a)-dz*Math.sin(a))/c.green.rx,nz=(dx*Math.sin(a)+dz*Math.cos(a))/c.green.rz;return Math.hypot(nx,nz)/greenEdge(Math.atan2(nz,nx))}
+export function newGreenOutline(c,segments=120){return naturalOutline(c.id,segments).map(p=>({x:c.pin.x+p.x/FEET_PER_METRE,z:c.pin.z+p.z/FEET_PER_METRE}))}
+export function newGreenFraction(x,z,c){return sharedGreenFraction(c.id,(x-c.pin.x)*FEET_PER_METRE,(z-c.pin.z)*FEET_PER_METRE)}
 export function fairwayFraction(x,z,c){if(c.id===10&&z<104&&x>creekbankCenter(z))return 1.2;if(c.id===9){const v=valleyFrame(x,z,c);return v.distance/v.width}let best=Infinity;for(const route of [c.route,c.layupRoute??[]])for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz))),w=a.w+(b.w-a.w)*t;best=Math.min(best,Math.hypot(x-a.x-t*dx,z-a.z-t*dz)/w)}return best}
 export function creekCenter(x,hole){return hole===5?-223+7*Math.sin(x/33):hole===6?-27-.26*x:hole===8?14+.15*x:0}
 export function creekWidth(hole){return hole===5?4:hole===6?3:hole===8?3:0}

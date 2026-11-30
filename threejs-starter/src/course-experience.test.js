@@ -12,7 +12,7 @@ for(let hole=1;hole<=18;hole++)test(`Hole ${hole}: all pin sets reward proximity
    const a=i*Math.PI/8,g=createGame(hole);g.layout=layout;g.strokes=2;
    g.ball.x=pin.x+Math.sin(a)*.9144;g.ball.z=pin.z+Math.cos(a)*.9144;enterGreen(g);
    const cup=miniCup(g),near=Math.hypot(g.ball.x-cup.x,g.ball.z-cup.z),far=approachStart(hole,Math.sin(a)*12,Math.cos(a)*12);
-   assert.ok(clearApproachStart(hole,g.ball.x,g.ball.z));assert.ok(clearApproachStart(hole,far.x,far.z));
+   assert.ok(clearApproachStart(hole,g.ball.x,g.ball.z));
    assert.ok(near<3.5,`close approach loses reward: ${near}`);assert.ok(far.distanceFeet>near+3);
    if(canTapIn(g)){assert.ok(tapIn(g));for(let j=0;j<6000&&!['ready','holed'].includes(g.mode);j++)step(g);assert.equal(g.mode,'holed');assert.equal(g.strokes,3);}
   }

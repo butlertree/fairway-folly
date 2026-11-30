@@ -1,3 +1,4 @@
+import {greenFraction,FEET_PER_METRE} from './natural-greens.js';
 import {beginShotFeedback,recordLanding,finishShotFeedback} from './shot-feedback.js';
 import {puttingCupContact,rollCupLip,puttingCupRadius} from './putting-cup.js';
 import {courseWoodland} from './course-woodland.js';
@@ -30,15 +31,15 @@ function wasteRockContact(previous,ball,radius,rocks){
 export const DT=1/120;
 export const swingTiming={powerRise:1.05,accuracyHalfSweep:.95};
 export function swingMeter(phase,seconds){return phase==='power'?1-Math.abs((seconds/swingTiming.powerRise)%2-1):-Math.cos(seconds*Math.PI/swingTiming.accuracyHalfSweep)}
-export function canTapIn(g){const cup=miniCup(g),dx=g.ball.x-cup.x,dz=g.ball.z-cup.z,d=Math.hypot(dx,dz);return g.mini&&g.mode==='ready'&&d>.05&&d<=8&&Array.from({length:25},(_,i)=>{const t=i/24;const x=cup.x+dx*(1-t),z=cup.z+dz*(1-t),s=miniSlope(g.hole,x,z),cross=Math.abs(s.x*dz-s.z*dx)/d;return clearApproachStart(g.hole,x,z)&&cross<.01}).every(Boolean)}
+export function canTapIn(g){const cup=miniCup(g),dx=g.ball.x-cup.x,dz=g.ball.z-cup.z,d=Math.hypot(dx,dz);return g.mini&&g.mode==='ready'&&d>.05&&d<=3&&Array.from({length:25},(_,i)=>{const t=i/24;const x=cup.x+dx*(1-t),z=cup.z+dz*(1-t),s=miniSlope(g.hole,x,z),cross=Math.abs(s.x*dz-s.z*dx)/d;return clearApproachStart(g.hole,x,z)&&cross*Math.max(1,d)<.025}).every(Boolean)}
 export function tapIn(g){if(g.paused||!canTapIn(g))return false;const dx=miniCup(g).x-g.ball.x,dz=miniCup(g).z-g.ball.z,d=Math.hypot(dx,dz),speed=Math.sqrt(Math.max(0,2*mini.friction*Math.max(0,d-.2)+2*32.2*(miniHeight(g.hole,miniCup(g).x,miniCup(g).z)-miniHeight(g.hole,g.ball.x,g.ball.z))))+.35;const percent=Math.max(1,puttPowerForDistance(speed*speed/(2*mini.friction)));g.puttPower=Math.max(1,Math.round(percent));putt(g,dx,dz,percent);g.message='Tap-in · watch it home';return true}
 
 export const clubs=Object.fromEntries(Object.entries({Driver:{yards:245,loft:.55,zone:.018,sand:.55},Hybrid:{yards:200,loft:.67,zone:.023,sand:.62},'7 iron':{yards:155,loft:.8,zone:.029,sand:.7},Wedge:{yards:95,loft:1.02,zone:.035,sand:.8},'Sand wedge':{yards:55,loft:1.15,bunker:true,zone:.042,sand:.88}}).map(([name,c])=>[name,{...c,carry:c.yards*METRES_PER_YARD}]));
 export const accuracyZone=club=>clubs[club].zone;
 export function strikeAccuracy(club,value){const zone=accuracyZone(club),m=Math.abs(value);return m<=zone?0:Math.sign(value)*(m-zone)/(1-zone)}
-export const mini={feetPerUnit:1,friction:2.2,maxRollFeet:60,halfX:9,halfZ:15,radius:.3,cup:{x:0,z:0},rotor:{x:0,y:3.9,z:7.9,radius:3.75,width:.34,depth:.23,speed:.65}};
-export function puttInfo(percent){const distance=mini.maxRollFeet*(Math.max(0,Math.min(100,percent))/100)**1.6;return {distance,speed:Math.sqrt(2*mini.friction*distance)}}
-export function puttPowerForDistance(feet){return 100*(Math.max(0,Math.min(mini.maxRollFeet,feet))/mini.maxRollFeet)**(1/1.6)}
+export const mini={feetPerUnit:1,friction:2.2,maxRollFeet:160,halfX:9,halfZ:15,radius:.3,cup:{x:0,z:0},rotor:{x:0,y:3.9,z:7.9,radius:3.75,width:.34,depth:.23,speed:.65}};
+export function puttInfo(percent){const distance=mini.maxRollFeet*(Math.max(0,Math.min(100,percent))/100)**2;return {distance,speed:Math.sqrt(2*mini.friction*distance)}}
+export function puttPowerForDistance(feet){return 100*(Math.max(0,Math.min(mini.maxRollFeet,feet))/mini.maxRollFeet)**.5}
 export function lieFactor(g){return g.lie==='Waste sand'?([12,15].includes(g.hole)?(clubs[g.club].bunker?.75:g.club==='Wedge'?.67:.57):.82):g.lie==='Sand'?clubs[g.club].sand:g.lie==='Rough'?(clubs[g.club].bunker?.94:.88):1}
 export function shotLaunch(g,power=1,angle=g.angle??0){
  const c=clubs[g.club],low=g.shotStyle==='low',loft=low?Math.min(.4,c.loft*.4):c.loft;
@@ -50,7 +51,7 @@ export function carryYards(g,power=1){const plan=shotLaunch(g,power);return 2*pl
 export function emitSound(g,type,strength=1){g.soundEvents??=[];g.soundSeq=(g.soundSeq??0)+1;const position=!g.mini&&(type.startsWith('land-')||type==='splash')?{x:g.ball.x,y:g.ball.y,z:g.ball.z}:undefined;g.soundEvents.push({id:g.soundSeq,type,strength,position});if(g.soundEvents.length>24)g.soundEvents.shift()}
 function contactSound(g,strength,type='bank'){if(strength>.3&&g.time-(g.lastContactSound??-1)>.15){emitSound(g,type,Math.min(1,strength/10));g.lastContactSound=g.time}}
 export function bladeTransforms(time){return [0,Math.PI/2].map(offset=>({...mini.rotor,angle:time*mini.rotor.speed+offset}))}
-export function createGame(hole=1,scorecard=[]){const c=getCourse(hole);return {hole,par:c.par,scorecard,greenRevision:2,shotStyle:'normal',mode:'ready',mini:false,ball:{x:0,y:height(0,c.tee.z,hole)+.18+c.ballRadius,z:c.tee.z,vx:0,vy:0,vz:0},strokes:0,putts:0,angle:0,time:0,club:c.par===3?(c.yards>=185?'Hybrid':'7 iron'):hole===14?'Hybrid':'Driver',puttPower:50,power:0,accuracy:0,message:newHoles[hole]?.hint??(hole===3?'Kingfisher Cove · a 165-yard carry to the island. Take enough club; water guards the front and sides.':hole===2?'Lay up left for three safe shots, or carry the lake to the narrow island for a risky two-shot route.':'Carry the pond or lay up left. Choose a club, aim, then start your swing.'),history:[],lie:'Tee box',settle:0,drop:0,trail:[],soundEvents:[],soundSeq:0}}
+export function createGame(hole=1,scorecard=[]){const c=getCourse(hole);return {hole,par:c.par,scorecard,greenRevision:3,shotStyle:'normal',mode:'ready',mini:false,ball:{x:0,y:height(0,c.tee.z,hole)+.18+c.ballRadius,z:c.tee.z,vx:0,vy:0,vz:0},strokes:0,putts:0,angle:0,time:0,club:c.par===3?(c.yards>=185?'Hybrid':'7 iron'):hole===14?'Hybrid':'Driver',puttPower:50,power:0,accuracy:0,message:newHoles[hole]?.hint??(hole===3?'Kingfisher Cove · a 165-yard carry to the island. Take enough club; water guards the front and sides.':hole===2?'Lay up left for three safe shots, or carry the lake to the narrow island for a risky two-shot route.':'Carry the pond or lay up left. Choose a club, aim, then start your swing.'),history:[],lie:'Tee box',settle:0,drop:0,trail:[],soundEvents:[],soundSeq:0}}
 function recordGroupShot(g,input){
  if(g.groupTurn==null&&!g.leaderboardId)return;
  const {hole,mini,strokes,putts,angle,time,club,lie,greenRevision,shotStyle}=g;
@@ -121,7 +122,7 @@ function resetAfterPenalty(g,position,message){
  }else{
    g.lie=lie(g.ball.x,g.ball.z,g.hole);
    if(g.lie==='Sand'||g.lie==='Waste sand')g.club='Sand wedge';
-   alignForPlay(g);
+   if(g.lie==='Green'){enterGreen(g);g.message=message;}else alignForPlay(g);
  }
 }
 
@@ -132,7 +133,7 @@ function penalty(g,reason){
  resetAfterPenalty(g,g.origin,reason+' · +1 penalty, replay from previous lie');
 }
 export function nextHole(g){if(g.mode!=='holed'||g.hole>=HOLE_COUNT)return null;return createGame(g.hole+1,[...g.scorecard,{hole:g.hole,par:g.par,strokes:g.strokes}])}
-export function enterGreen(g){const b=g.ball,c=getCourse(g.hole),pin=pinFor(g,c),dx=b.x-pin.x,dz=b.z-pin.z;g.approachLanding={x:b.x,z:b.z,distanceYards:Math.hypot(dx,dz)/METRES_PER_YARD};const start=approachStart(g.hole,dx,dz);g.mini=true;Object.assign(b,{x:start.x,z:start.z,y:miniHeight(g.hole,start.x,start.z)+.3,vx:0,vy:0,vz:0});g.approachLanding.puttFeet=start.distanceFeet;g.trail=[];g.puttCameraAnchor=null;g.angle=Math.atan2(miniCup(g).x-b.x,b.z-miniCup(g).z);g.mode='ready';g.lie='Mini green';g.message=newHoles[g.hole]?.miniHint??(g.hole===3?'Cross the curved bridge or bank around the stream. Close approaches leave a short putt to the central cup.':g.hole===2?'Judge the pace up the terrace. The central cup rewards a close approach.':'Drag back from the ball to putt. Time the mill gate, or bank through the flower garden.');}
+export function enterGreen(g){const b=g.ball,c=getCourse(g.hole),pin=pinFor(g,c),dx=b.x-pin.x,dz=b.z-pin.z;g.approachLanding={x:b.x,z:b.z,distanceYards:Math.hypot(dx,dz)/METRES_PER_YARD};const start=approachStart(g.hole,dx,dz,miniCup(g));g.mini=true;Object.assign(b,{x:start.x,z:start.z,y:miniHeight(g.hole,start.x,start.z)+.3,vx:0,vy:0,vz:0});g.approachLanding.puttFeet=start.distanceFeet;g.trail=[];g.puttCameraAnchor=null;g.angle=Math.atan2(miniCup(g).x-b.x,b.z-miniCup(g).z);g.mode='ready';g.puttPower=puttPowerForDistance(start.distanceFeet);g.lie='Green';g.message='Read the slope. Pull back and release to putt.';}
 export function step(g,dt=DT){if(g.paused)return;g.time+=dt;const b=g.ball;if(g.mode==='holed')return;if(g.mode==='water-entry'){
  const age=g.time-g.waterEntry.started;
  b.y=g.waterEntry.y-Math.min(1,age/.45)*(g.mini?.45:.8);
@@ -164,7 +165,7 @@ export function step(g,dt=DT){if(g.paused)return;g.time+=dt;const b=g.ball;if(g.
      return;
    }
  }
- if(b.y<=ground){b.y=ground;recordLanding(g);if(tryFullShotCup(g,previous))return;if(b.vy< -1){emitSound(g,landingSound(surface),Math.min(1,-b.vy/12));b.vy=-b.vy*(surface==='Sand'?.05:.16);b.vx*=.38;b.vz*=.38}else{b.vy=0;if(g.mode!=='rolling')g.rollStarted=g.time;g.mode='rolling';g.message='Ball rolling';const friction=surface==='Sand'?9:surface==='Waste sand'?8:surface==='Rough'?7:surface==='Green'?1.8:4.5;const v=Math.hypot(b.vx,b.vz),f=Math.max(0,1-friction*dt/Math.max(v,.01));b.vx*=f;b.vz*=f;if(v>.1){b.vx-=(height(b.x+.1,b.z,g.hole)-height(b.x-.1,b.z,g.hole))/.2*9.81*dt;b.vz-=(height(b.x,b.z+.1,g.hole)-height(b.x,b.z-.1,g.hole))/.2*9.81*dt}if(v<.18){g.settle+=dt;if(g.settle>.35){b.vx=b.vz=0;g.lie=surface;finishShotFeedback(g,surface);g.mode='ready';if(surface==='Sand')g.club='Sand wedge';alignForPlay(g);g.message=surface+' · ready for your next shot';if(surface==='Green'){g.mode='green-arrival';g.greenRevealAt=g.time+(g.hole===11?1.4:.9);g.message='Ball settled on the green · revealing the putting hole…'}}}else g.settle=0}}
+ if(b.y<=ground||g.mode==='rolling'){b.y=ground;recordLanding(g);if(tryFullShotCup(g,previous))return;if(b.vy< -1){emitSound(g,landingSound(surface),Math.min(1,-b.vy/12));b.vy=-b.vy*(surface==='Sand'?.05:.16);b.vx*=.38;b.vz*=.38}else{b.vy=0;if(g.mode!=='rolling')g.rollStarted=g.time;g.mode='rolling';g.message='Ball rolling';const friction=surface==='Sand'?9:surface==='Waste sand'?8:surface==='Rough'?7:surface==='Green'?mini.friction/FEET_PER_METRE:4.5;const ax=-(height(b.x+.1,b.z,g.hole)-height(b.x-.1,b.z,g.hole))/.2*9.81,az=-(height(b.x,b.z+.1,g.hole)-height(b.x,b.z-.1,g.hole))/.2*9.81,gravity=Math.hypot(ax,az);b.vx+=ax*dt;b.vz+=az*dt;const v=Math.hypot(b.vx,b.vz),f=Math.max(0,1-friction*dt/Math.max(v,.001));b.vx*=f;b.vz*=f;if(Math.hypot(b.vx,b.vz)<.025&&gravity<=friction){g.settle+=dt;if(g.settle>.35){b.vx=b.vz=0;g.lie=surface;finishShotFeedback(g,surface);g.mode='ready';if(surface==='Sand')g.club='Sand wedge';alignForPlay(g);g.message=surface+' · ready for your next shot';if(surface==='Green'){g.mode='green-arrival';g.greenRevealAt=g.time+(g.hole===11?1.4:.9);g.message='Ball settled on the green · ready to putt…'}}}else g.settle=0}}
 }
 export function stepMini(g,dt){const b=g.ball,r=mini.radius;if(g.mode==='holed')return;
  if(g.cupLip){
@@ -172,28 +173,8 @@ export function stepMini(g,dt){const b=g.ball,r=mini.radius;if(g.mode==='holed')
    b.y=miniHeight(g.hole,b.x,b.z)+r;
    return;
  }
+ if(greenFraction(g.hole,b.x,b.z)>1.04){const c=getCourse(g.hole);b.x=c.pin.x+b.x/FEET_PER_METRE;b.z=c.pin.z+b.z/FEET_PER_METRE;b.vx/=FEET_PER_METRE;b.vz/=FEET_PER_METRE;b.vy/=FEET_PER_METRE;b.y=height(b.x,b.z,g.hole)+c.ballRadius;g.mini=false;g.mode='rolling';g.rollStarted=g.time;g.settle=0;g.trail=[];if(g.origin){const x=c.pin.x+g.origin.x/FEET_PER_METRE,z=c.pin.z+g.origin.z/FEET_PER_METRE;g.origin={x,z,y:height(x,z,g.hole)+c.ballRadius};}g.message='Ball rolling off the green';return;}
  const wasReady=g.mode==='ready',address={x:b.x,z:b.z,angle:g.angle};b.x+=b.vx*dt;b.z+=b.vz*dt;
- const bankImpact=bankBall(g.hole,b,r);if(bankImpact>.3)contactSound(g,bankImpact);
- for(const o of (gardenObstacles[g.hole]??[])){const dx=b.x-o.x,dz=b.z-o.z,d=Math.hypot(dx,dz),rr=o.r+r;if(d<rr){const nx=d>1e-8?dx/d:Math.cos(Math.atan2(-b.vz,-b.vx)),nz=d>1e-8?dz/d:Math.sin(Math.atan2(-b.vz,-b.vx));b.x=o.x+nx*rr;b.z=o.z+nz*rr;const vn=b.vx*nx+b.vz*nz;if(vn<0){contactSound(g,-vn,'stone-bank');b.vx-=1.8*vn*nx;b.vz-=1.8*vn*nz}}}
- for(const s of gardenBanks[g.hole]??[]){const hit=segmentContact(b.x,b.z,s,r);if(hit){b.x=hit.x;b.z=hit.z;const vn=b.vx*hit.nx+b.vz*hit.nz;if(vn<0){contactSound(g,-vn,timberRoots.includes(s)||cedarBanks.includes(s)?'bank':'stone-bank');b.vx-=1.8*vn*hit.nx;b.vz-=1.8*vn*hit.nz}}}
- // Low turning gates use the same endpoints and angular velocity as their rendered models.
- for(const gate of movingGreenGates(g.hole,g.time)){const hit=segmentContact(b.x,b.z,gate,r);if(hit){b.x=hit.x;b.z=hit.z;const ux=-gate.speed*(b.z-gate.z),uz=gate.speed*(b.x-gate.x),vn=(b.vx-ux)*hit.nx+(b.vz-uz)*hit.nz;if(vn<0){contactSound(g,-vn);b.vx-=1.65*vn*hit.nx;b.vz-=1.65*vn*hit.nz}}}
- // Sphere against the same rotating vertical blade boxes drawn by the windmill.
- for(const blade of (g.hole===1?bladeTransforms(g.time):[])){
-  const co=Math.cos(blade.angle),si=Math.sin(blade.angle),rx=b.x-blade.x,ry=b.y-blade.y,rz=b.z-blade.z;
-  const u=rx*co+ry*si,v=-rx*si+ry*co;
-  const cu=Math.max(-blade.radius,Math.min(blade.radius,u)),cv=Math.max(-blade.width,Math.min(blade.width,v)),cw=Math.max(-blade.depth,Math.min(blade.depth,rz));
-  const du=u-cu,dv=v-cv,dw=rz-cw,d=Math.hypot(du,dv,dw);
-  if(d<r){
-   let nx=du*co-dv*si,nz=dw;const horizontal=Math.hypot(nx,nz);
-   if(horizontal>.00001){nx/=horizontal;nz/=horizontal}else{nx=0;nz=rz>=0?1:-1}
-   const penetration=r-d+.01;b.x+=nx*penetration;b.z+=nz*penetration;
-   const bladeVx=-(cu*si+cv*co)*blade.speed,vn=(b.vx-bladeVx)*nx+b.vz*nz;
-   if(vn<0){contactSound(g,-vn);b.vx-=1.5*vn*nx;b.vz-=1.5*vn*nz}
-   g.mode='rolling';
-  }
- }
- if(g.hole===3){const impact=crossingContact(b,address,r);if(impact>.3)contactSound(g,impact,'bridge-rail')}
  const ground=miniHeight(g.hole,b.x,b.z)+r;
  const wasHopping=b.vy!==0;
  if(wasHopping){
@@ -205,10 +186,10 @@ export function stepMini(g,dt){const b=g.ball,r=mini.radius;if(g.mode==='holed')
  const slope=miniSlope(g.hole,b.x,b.z),gravity=Math.hypot(slope.x,slope.z)*32.2;
  if(Math.hypot(b.vx,b.vz)>.08||!wasReady){b.vx-=slope.x*32.2*dt;b.vz-=slope.z*32.2*dt}
  b.y=ground;
- const finalBankImpact=bankBall(g.hole,b,r);if(finalBankImpact>.3)contactSound(g,finalBankImpact);
+
  // A side pool is a real hazard, with the same boundary used by its visible mesh.
  if(inPond(b.x,b.z,miniPool(g.hole))&&!(g.hole===3&&onCrossing(b.x,b.z))&&g.origin){enterWater(g,cascadeWaterLevel);return}
- const speed=Math.hypot(b.vx,b.vz),f=Math.max(0,1-mini.friction*dt/Math.max(speed,.001));b.vx*=f;b.vz*=f;
+ const friction=greenFraction(g.hole,b.x,b.z)>1?7:mini.friction;const speed=Math.hypot(b.vx,b.vz),f=Math.max(0,1-friction*dt/Math.max(speed,.001));b.vx*=f;b.vz*=f;
  const cup=miniCup(g);
  const cupContact=g.putts>0&&g.strokes>0
    ?wasHopping
@@ -242,7 +223,7 @@ export function stepMini(g,dt){const b=g.ball,r=mini.radius;if(g.mode==='holed')
    b.vx=b.vz=0;
    return;
  }
- if(speed<.08&&(wasReady||gravity<=mini.friction)){b.vx=b.vz=0;if(g.mode==='rolling'){g.puttCameraAnchor=null;g.angle=Math.atan2(miniCup(g).x-b.x,b.z-miniCup(g).z);g.message='Pull back from the ball, then release to putt.'}g.mode='ready'}else{if(wasReady&&!g.puttCameraAnchor)g.puttCameraAnchor=address;g.mode='rolling'};
+ if(speed<.08&&(wasReady||gravity<=friction)){b.vx=b.vz=0;if(g.mode==='rolling'){g.puttCameraAnchor=null;g.angle=Math.atan2(miniCup(g).x-b.x,b.z-miniCup(g).z);g.puttPower=puttPowerForDistance(Math.hypot(miniCup(g).x-b.x,miniCup(g).z-b.z));g.message='Pull back from the ball, then release to putt.'}g.mode='ready';}else{if(wasReady&&!g.puttCameraAnchor)g.puttCameraAnchor=address;g.mode='rolling'};
 }
 
 export function playbackRate(g){if(g.mini||g.mode!=='rolling')return 1;const t=g.time-(g.rollStarted??g.time),u=Math.max(0,Math.min(1,(t-.65)/2.2));return 1+2.5*u*u*(3-2*u)}

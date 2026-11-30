@@ -1,9 +1,10 @@
+import {naturalHeight,greenFraction,FEET_PER_METRE} from './natural-greens.js';
 import {bunkerAt,bunkerHeight} from './bunkers.js';
 import {HOLE_COUNT,newHoles,heightNew,lieNew} from './new-holes.js';
 import {holeThree,heightThree,lieThree} from './hole-three.js';
 import {edgeShape} from './landscape.js';
 import {holeTwo,heightTwo,lieTwo} from './hole-two.js';
-// The full-size hole uses metres throughout; the Folly Green uses its own feet-based miniature scene.
+// Full-course metres and putting feet describe the same terrain and landing position.
 export const METRES_PER_YARD=.9144;
 export const course={id:1,par:4,title:'The Verdant Isles',yards:360,sx:1.3,sz:360*METRES_PER_YARD/76,ballRadius:.085,tee:{x:0,z:39*360*METRES_PER_YARD/76},pin:{x:0,z:-37*360*METRES_PER_YARD/76},green:{rx:14.95,rz:13},bounds:{rx:46.8,rz:47*360*METRES_PER_YARD/76}};
 export const ponds={course:{x:4*course.sx,z:-5*course.sz,rx:10*course.sx,rz:5*course.sz},green:{x:6,z:-7.3,rx:2.25,rz:3}};
@@ -31,6 +32,14 @@ export const riverOutlet=(()=>{let lo=32,hi=60;for(let i=0;i<40;i++){const nz=(l
 export const sceneryRocks=[{x:24*course.sx,z:30*course.sz,r:1.5},{x:25*course.sx,z:25*course.sz,r:2.2},{x:-20*course.sx,z:24*course.sz,r:1.5},{x:-24*course.sx,z:-27*course.sz,r:2.2}];
 export function rockBaseY(rock){let y=Infinity;for(let i=0;i<12;i++){const a=i/12*Math.PI*2;y=Math.min(y,height(rock.x+Math.cos(a)*rock.r,rock.z+Math.sin(a)*rock.r))}return y+rock.r*.34}
 
-const bunkerBases=Array.from({length:HOLE_COUNT+1},(_,hole)=>(x,z)=>terrainHeight(x,z,hole));
+export function contouredTerrainHeight(x,z,hole=1){
+ const c=getCourse(hole),dx=x-c.pin.x,dz=z-c.pin.z,r=greenFraction(hole,dx*FEET_PER_METRE,dz*FEET_PER_METRE),base=terrainHeight(x,z,hole);
+ if(r>=1.25||terrainLie(x,z,hole)==='Water')return base;
+ const green=terrainHeight(c.pin.x,c.pin.z,hole)+naturalHeight(hole,dx*FEET_PER_METRE,dz*FEET_PER_METRE)/FEET_PER_METRE;
+ return green+(base-green)*smooth((r-1)/.25);
+}
+const bunkerBases=Array.from({length:HOLE_COUNT+1},(_,hole)=>(x,z)=>contouredTerrainHeight(x,z,hole));
 export function height(x,z,hole=1){return bunkerHeight(x,z,hole,bunkerBases[hole]??bunkerBases[1])}
 export function lie(x,z,hole=1){const surface=terrainLie(x,z,hole);return !['OB','Water','Green','Tee box'].includes(surface)&&bunkerAt(x,z,hole)?'Sand':surface}
+
+export function puttingSurfaceHeight(hole,x,z){const c=getCourse(hole);return (height(c.pin.x+x/FEET_PER_METRE,c.pin.z+z/FEET_PER_METRE,hole)-terrainHeight(c.pin.x,c.pin.z,hole))*FEET_PER_METRE}

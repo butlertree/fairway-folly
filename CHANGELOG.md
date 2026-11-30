@@ -1,5 +1,14 @@
 # Changelog
 
+## November 30, 2026 — Natural greens
+
+- Replaced mini-golf greens across all 18 holes with individual rolling surfaces, shelves, ridges, and valleys.
+- Added four distinct fair pin areas per green, shared by approach and putting play.
+- Preserve actual approach landing positions; putts can roll through the fringe into the surrounding course.
+- Matched putting scenery to the real trees, bunkers, and water; added contour shading and smooth fringe transitions.
+- Updated rolling, camera framing, cup capture, and saved-round migration for the new greens.
+- Verification: 224 automated tests passed, including 72 pins and an 18-hole simulated round; all 18 green overviews inspected; phone-sized pull-back putting verified. Physical iPhone/Safari testing remains outstanding.
+
 ## 0.2.0 — October 30, 2026
 
 - Preserved original handoff as local git baseline; Prototype 13 unchanged.
@@ -421,6 +430,19 @@ Development-only profile portrait/outfit/badge/scorecard-theme prototypes and Mo
 - Added per-hole par and total par to solo and multiplayer scorecards. Extended mowing, foliage, putting turf, cup, and edge details across all 18 holes.
 
 - Kept the course renderer alive across hole transitions, reduced touch-device rendering load, and added a restore option for interrupted graphics. Private leaderboard rounds wait for the finished score before advancing.
+
+## Local review — 2026-11-13
+- Windmill blade turf clearance corrected; dimples now enabled in full-course play as well as mini greens.
+- Simplified quick-round entry, first-tee hints, explicit saved-round resume.
+- Added rotating daily three-hole challenge with fixed conditions, personal best and shareable matching scorecards.
+- Added challenge and round-checkpoint regressions. See docs/PRODUCT_REVIEW_2026-11-13.md for verified scope and remaining device checks.
+- Round setup now exposes 3, 9, 18 and Custom directly. The standard 3-hole option chooses one random par 3, par 4 and par 5, shuffles their order, and saves the exact sequence for resume and scorecards. Custom and daily challenge selections remain explicit. Five targeted round/challenge tests and production build pass. Browser verification was unavailable in this pass.
+
+## Local — uphill aiming and low recovery shots
+- Full-course pointer picking now intersects the terrain directly. Uphill taps no longer depend on hitting a horizontal plane at the ball's elevation.
+- Added one Normal/Low flight toggle beside the club choices. Low flight uses reduced loft and speed, retains terrain/tree collisions, and updates carry estimates from the same launch calculation.
+- Shot style survives settled-state saves and multiplayer snapshots; selecting it does not reset locked power. Normal sand-wedge bunker escape remains unchanged; low flight deliberately does not use the high-loft escape assist.
+- Added uphill ray-picking, low-shot launch/carry and saved-state regressions. Browser verification unavailable because the connected browser reported unavailable.
 
 ## November 28, 2026 — Controls and course audit
 

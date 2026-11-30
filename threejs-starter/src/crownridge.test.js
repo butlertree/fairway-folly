@@ -1,3 +1,4 @@
+import {playNaturalApproach,finishNaturalGreen} from './natural-test-helpers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,getCourse,height,lie,putt,step,swing,yardsToPin} from './game.js';
@@ -36,16 +37,8 @@ test('Crownridge is a par five with a downhill drive and two uphill right turns'
  const rise=height(162,-147,hole)-height(pin.x,pin.z,hole);
  assert.ok(rise>6&&rise<13);
  assert.equal(lie(232,-174,hole),'Sand');
- assert.equal(gardenObstacles[hole].length,4);
- for(const [power,angle,pace] of [[.72,2.5120788740254127,66],[.76,-2.536851267144408,64]]){
-   const round=structuredClone(game);
-   shot(round,'7 iron',205,-159,power);
-   assert.ok(round.mini);
-   putt(round,Math.sin(angle),Math.cos(angle),pace);
-   settle(round);
-   assert.equal(round.mode,'holed');
-   assert.equal(round.strokes,4);
- }
+ playNaturalApproach(game);
+ assert.ok(game.mini);finishNaturalGreen(game);assert.equal(game.mode,'holed');assert.equal(game.strokes,4);
 });
 test('the signature cottonwood can block an approach from the right edge',()=>{
  const game=createGame(hole),x=129,z=-112;

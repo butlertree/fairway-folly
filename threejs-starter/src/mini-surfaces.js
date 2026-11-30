@@ -1,3 +1,5 @@
+import {puttingSurfaceHeight} from './course.js';
+import {naturalHeight,naturalSlope} from './natural-greens.js';
 import {miniCup} from './cups.js';
 import {boundaryClearance} from './mini-boundary.js';
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -7,7 +9,7 @@ export const cascadeWaterLevel=-.23;
 export const crossing={z:7,halfLength:3,halfWidth:1.9,crest:.65};
 export const crossingX=z=>.65*Math.sin((z-crossing.z)/crossing.halfLength*Math.PI);
 export const onCrossing=(x,z)=>Math.abs(z-crossing.z)<crossing.halfLength&&Math.abs(x-crossingX(z))<=crossing.halfWidth;
-export function miniPool(hole){return hole===3?cascadePool:null}
+export function miniPool(hole){return null}
 // Gentle playable landforms, with a flat three-foot reward area and level outer banks.
 export const greenContours={
  18:[[-5.9,5.2,3.6,5.8,.78],[5.3,-5.8,3.6,4.7,.64],[6.2,6.9,4.6,3.2,-.26]],
@@ -83,7 +85,10 @@ function contours(hole,x,z){if(hole===17)return crownridgeSaddle(x,z);if(hole===
  const d2=((x-cx)/rx)**2+((z-cz)/rz)**2;
  h+=amplitude*(hole===12?1-smooth((Math.sqrt(d2)-.15)/1.08):Math.exp(-d2));
 }const approach=hole===12?1:smooth((r-3.1)/2);let envelope=approach*smooth(edge/(hole>=10?3.6:2));if(hole===1)envelope*=smooth((x+7)/1.5)*smooth((Math.hypot(x,z-7)-3)/2);if(hole===3)envelope*=smooth((Math.abs(z-crossing.z)-crossing.halfLength)/1.2);return h*envelope}
-export function miniHeight(hole,x,z){let h=contours(hole,x,z);if(hole===2){const r=Math.hypot(x,z);h+=.85*(1-smooth((r-4)/3.8))}if(hole===10)h+=.58*(1-smooth((Math.hypot(x,z)-3.25)/4.7));if(hole===3&&onCrossing(x,z))return crossing.crest*Math.cos((z-crossing.z)/crossing.halfLength*Math.PI/2);return h}
-export function miniSlope(hole,x,z){const e=.015;if(hole===3&&onCrossing(x,z))return {x:0,z:-crossing.crest*Math.PI/(2*crossing.halfLength)*Math.sin((z-crossing.z)/crossing.halfLength*Math.PI/2)};return {x:(miniHeight(hole,x+e,z)-miniHeight(hole,x-e,z))/(2*e),z:(miniHeight(hole,x,z+e)-miniHeight(hole,x,z-e))/(2*e)}}
+export function legacyMiniHeight(hole,x,z){let h=contours(hole,x,z);if(hole===2){const r=Math.hypot(x,z);h+=.85*(1-smooth((r-4)/3.8))}if(hole===10)h+=.58*(1-smooth((Math.hypot(x,z)-3.25)/4.7));if(hole===3&&onCrossing(x,z))return crossing.crest*Math.cos((z-crossing.z)/crossing.halfLength*Math.PI/2);return h}
+export function legacyMiniSlope(hole,x,z){const e=.015;if(hole===3&&onCrossing(x,z))return {x:0,z:-crossing.crest*Math.PI/(2*crossing.halfLength)*Math.sin((z-crossing.z)/crossing.halfLength*Math.PI/2)};return {x:(miniHeight(hole,x+e,z)-miniHeight(hole,x-e,z))/(2*e),z:(miniHeight(hole,x,z+e)-miniHeight(hole,x,z-e))/(2*e)}}
 // Low visible bridge curbs rebound from either side, without snapping an outside ball onto the deck.
 export function crossingContact(b,prior,r=.3){if(Math.abs(b.z-crossing.z)>=crossing.halfLength-.35)return 0;const x=crossingX(b.z),q=b.x-x;if(Math.abs(q)<crossing.halfWidth-r||Math.abs(q)>crossing.halfWidth+r)return 0;const side=Math.sign(q)||1,outside=Math.abs(prior.x-crossingX(prior.z))>=crossing.halfWidth;const derivative=.65*Math.PI/crossing.halfLength*Math.cos((b.z-crossing.z)/crossing.halfLength*Math.PI);let nx=side*(outside?1:-1),nz=-derivative*nx,n=Math.hypot(nx,nz);nx/=n;nz/=n;b.x=x+side*(crossing.halfWidth+(outside?r+.001:-r-.001));const vn=b.vx*nx+b.vz*nz;if(vn<0){b.vx-=1.7*vn*nx;b.vz-=1.7*vn*nz;return -vn}return 0}
+
+export const miniHeight=puttingSurfaceHeight;
+export function miniSlope(hole,x,z){if(Math.hypot(x,z)<.001)return naturalSlope(hole,x,z);const e=.025;return {x:(miniHeight(hole,x+e,z)-miniHeight(hole,x-e,z))/(2*e),z:(miniHeight(hole,x,z+e)-miniHeight(hole,x,z-e))/(2*e)}}
