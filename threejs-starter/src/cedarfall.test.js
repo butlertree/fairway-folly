@@ -28,7 +28,7 @@ test('Cedarfall Hollow plays 185 yards from the elevated tee over deep waste san
  assert.ok(height(-48,-88,hole)>green+14);
  assert.ok(height(11,-124,hole)>green+5);
  for(const [near,far] of [[[11,-76],[11,-70]],[[35,-90],[43,-90]]]){
-   assert.ok(green-height(...near,hole)>.3);
+   assert.ok(green-height(...far,hole)>10);
    assert.ok(height(...near,hole)-height(...far,hole)>6);
    assert.equal(lie(...far,hole),'Waste sand');
  }

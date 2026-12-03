@@ -14,7 +14,7 @@ export function matchGame(match,user){const prior=match.scores.filter(s=>s.playe
  else if(!g.putts&&g.approachLanding){g.ball.x=g.approachLanding.x;g.ball.z=g.approachLanding.z;enterGreen(g)}
  else{const oldCup=match.snapshot.greenRevision===2?legacyFixedMiniCup(g):legacyMiniCup(g.hole,g.layout);const p=approachStart(g.hole,(g.ball.x-oldCup.x)*.3048,(g.ball.z-oldCup.z)*.3048,cup);Object.assign(g.ball,{x:p.x,z:p.z,y:miniHeight(g.hole,p.x,p.z)+.3,vx:0,vy:0,vz:0});alignForPlay(g)}
  g.greenRevision=3;
-}if(!validSnapshot(match.snapshot,match.hole))alignForPlay(g);g.inputLocked=false;g.pull=null;g.freeCamera=false;return g}
+}if(g.mini){g.ball.y=miniHeight(g.hole,g.ball.x,g.ball.z)+(g.mode==='holed'?-.95:.3)}if(!validSnapshot(match.snapshot,match.hole))alignForPlay(g);g.inputLocked=false;g.pull=null;g.freeCamera=false;return g}
 // Saved turns from before the channel widened can lie in the new water.
 function restoreChannelLie(game){
   const {x,z}=game.ball;

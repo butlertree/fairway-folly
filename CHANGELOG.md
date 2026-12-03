@@ -1,5 +1,15 @@
 # Changelog
 
+## December 2, 2026 — Stronger greens and shared-device rounds
+
+- Added offline pass-and-play for 2–4 players over 3, 9, or 18 holes, with individual scorecards, handoffs after each hole, and saved progress.
+- Kept club name, full-power carry, and selected-power carry visible throughout the swing meter.
+- Increased all 18 greens’ individual ridges, shelves, and breaks while retaining safe resting areas and four fair pin locations.
+- Reused full course scenery during putting; corrected forest bounds so trees remain visible when orbiting, and prevented the camera from descending beneath terrain.
+- Resurface saved putting lies without changing their position or score after terrain changes.
+- Verification: 227 automated tests passed, including 72 pin areas, full-course simulated play, and pass-and-play save validation. Production build and release gate passed. Browser checked two-player handoff, phone swing layout, and green scenery/camera. Physical iPhone/Safari testing remains outstanding.
+- Published through the GitHub Pages release workflow.
+
 ## November 30, 2026 — Natural greens
 
 - Replaced mini-golf greens across all 18 holes with individual rolling surfaces, shelves, ridges, and valleys.

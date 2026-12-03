@@ -15,3 +15,16 @@ test('all eighteen settled holes and putting lies can resume with the correct sc
 test('a daily round resumes hole fourteen as its second hole',()=>{
  const save={round:{id:'daily',holes:3,weather:'calm',layout:2,courseHoles:[13,14,15]},shot:turnSnapshot(createGame(14)),scorecard:[{hole:13,par:4,strokes:5}]};assert.ok(validRoundCheckpoint(save));assert.equal(validRoundCheckpoint({...save,round:{...save.round,courseHoles:[13,13,15]}}),false);
 });
+
+import {createLocalPlayers,finishLocalHole} from './local-round.js';
+test('same-device handoffs and completed rounds preserve every player score on reload',()=>{
+ let round={id:'local',holes:3,courseHoles:[1,2,3],weather:'calm',layout:0,localPlayers:createLocalPlayers(['Chris','Sam']),localSeat:0,localIndex:0};
+ for(let n=0;n<=6;n++){
+  const index=Math.min(round.localIndex,2),g=createGame(round.courseHoles[index]);
+  const scores=round.localPlayers[round.localSeat].scores;
+  const saved={round,shot:turnSnapshot(g),scorecard:scores.slice(0,index).map((strokes,i)=>({hole:round.courseHoles[i],par:holePars[round.courseHoles[i]-1],strokes}))};
+  assert.ok(validRoundCheckpoint(JSON.parse(JSON.stringify(saved))),`handoff ${n}`);
+  assert.equal(validRoundCheckpoint({...saved,round:{...round,localSeat:4}}),false);
+  if(n<6)round=finishLocalHole(round,4+n%2);
+ }
+});

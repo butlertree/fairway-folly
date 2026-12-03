@@ -38,7 +38,7 @@ test('Crownridge is a par five with a downhill drive and two uphill right turns'
  assert.ok(rise>6&&rise<13);
  assert.equal(lie(232,-174,hole),'Sand');
  playNaturalApproach(game);
- assert.ok(game.mini);finishNaturalGreen(game);assert.equal(game.mode,'holed');assert.equal(game.strokes,4);
+ assert.ok(game.mini);finishNaturalGreen(game);assert.equal(game.mode,'holed');assert.equal(game.strokes,3+game.putts);assert.ok(game.putts<=2);
 });
 test('the signature cottonwood can block an approach from the right edge',()=>{
  const game=createGame(hole),x=129,z=-112;

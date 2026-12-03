@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createLocalPlayers,finishLocalHole} from './local-round.js';
+test('same-device players each finish every hole once with independent totals',()=>{let r={courseHoles:[3,7,9],localPlayers:createLocalPlayers(['Chris','Sam','Alex']),localSeat:0,localIndex:0};for(let i=0;i<9;i++){assert.equal(r.localSeat,i%3);assert.equal(r.localIndex,Math.floor(i/3));r=finishLocalHole(r,i+1)}assert.equal(r.localComplete,true);assert.deepEqual(r.localPlayers.map(p=>p.scores),[[1,4,7],[2,5,8],[3,6,9]]);assert.deepEqual(JSON.parse(JSON.stringify(r)),r)});

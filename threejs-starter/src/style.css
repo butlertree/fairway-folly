@@ -132,3 +132,5 @@ nav{align-items:center}.hole-choice{margin:0}.hole-choice select{font-family:inh
 .shot-recap{padding:6px 10px;border-radius:10px;background:#fffbedee;color:#204e40;font-size:12px;line-height:1.4;text-align:center;pointer-events:none;box-sizing:border-box}
 .app nav:has(.game-menu[open]){z-index:30}
 .game-menu>div{width:min(300px,calc(100vw - 32px));box-sizing:border-box;max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}
+
+.center-swing .swing-club-distance{display:block;font-size:13px;line-height:1.4;margin:8px 0;color:#224c3b}.center-swing .carry-note{display:block;font-size:11px;line-height:1.4;margin:6px 0}.center-swing{max-height:65dvh;overflow:auto}
