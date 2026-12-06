@@ -24,7 +24,8 @@ test('Sandstone Crown is a 170-yard par three with a playable carry over waste s
  settle(short);
  assert.equal(short.lie,'Waste sand');
  alignForPlay(game);
- swing(game,1,0);
+ game.club='Hybrid';
+ swing(game,.88,0);
  settle(game);
  assert.equal(game.mini,true);
  assert.equal(game.strokes,1);
@@ -55,7 +56,7 @@ test('a close Hole 11 approach still leaves an open putt',()=>{
 test('Hole 11 shows the same green edge that decides whether a shot stays on the full course',()=>{
  const c=getCourse(11);
  for(const {x,z} of newGreenOutline(c))assert.ok(Math.abs(newGreenFraction(x,z,c)-1)<1e-10);
- for(const [power,onGreen] of [[.83,true],[.86,false],[.9,false]]){
+ for(const [power,onGreen] of [[.88,true],[.98,false],[1,false]]){
    const game=createGame(11);
    alignForPlay(game);
    game.club='Hybrid';

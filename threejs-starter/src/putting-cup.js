@@ -1,5 +1,5 @@
 // Use the same opening radius as the putting turf and cup liner.
-export const puttingCupRadius=.55;
+export const puttingCupRadius=.70;
 const centerLane=.36;
 
 export function puttingCupContact(previous,ball,cup,speed){

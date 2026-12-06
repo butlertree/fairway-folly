@@ -67,7 +67,7 @@ test('big drives aimed across the valley do not bypass the three-shot route',()=
 });
 
 test('a precise three-shot approach leaves a tap-in at the actual offset cup',()=>{
- const game=approach(.83,-21,-231.708710661235),cup=miniCup(game),mesh=turfMeshData(hole,4);
+ const game=approach(.851,-14.8,-230),cup=miniCup(game),mesh=turfMeshData(hole,4);
  assert.ok(Math.hypot(cup.x,cup.z)>3);
  for(let i=0;i<cupCut.segments;i++){
    const [x,,z]=mesh.positions.slice(i*3,i*3+3);

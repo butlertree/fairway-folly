@@ -1,5 +1,15 @@
 # Changelog
 
+## December 5, 2026 — Rounded greens and readable putting
+
+- Replaced full-width dividing shelves and amplified transitions with 18 arrangements of broad rounded hills, shoulders, and swales. Kept four safe pin areas per hole and exact approach landing positions.
+- Added checks for controlled gradients and slow balls stopping within three feet at sampled lies across every green, rather than long automatic rollbacks.
+- Kept the bright aiming ring flat on the grass, with a minimum visible width and an off-screen edge pointer. Replaced arrows with optional animated downhill dots and faint trails; steeper slopes flow faster. Read green starts off to preserve the natural view and respects reduced-motion settings.
+- Brought the address camera closer, corrected its vertical target to follow green height, and added a minimum visible cup size at distant views. Enlarged the close-up cup opening and its capture boundary together so the ball fits more comfortably.
+- Strengthened slope shading and verified phone-sized short/long putts, pull-back input, and slope toggle.
+- Verification: all 230 tests passed, including 72 pin locations and simulated 18-hole play. Production build and release gate passed. Physical phone testing remains outstanding.
+- December 5 release: rounded greens and animated reading aids.
+
 ## December 2, 2026 — Stronger greens and shared-device rounds
 
 - Added offline pass-and-play for 2–4 players over 3, 9, or 18 holes, with individual scorecards, handoffs after each hole, and saved progress.

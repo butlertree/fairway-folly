@@ -247,12 +247,12 @@ test('a paced glancing putt curls in while the same line with extra speed lips o
 test('an edge miss outside the cup rolls past without rim contact',()=>{
   const g=createGame(3);
   enterGreen(g);
-  nearCup(g,.6,.62);
+  nearCup(g,.9,.82);
   putt(g,0,-1,puttPowerForDistance(2));
   for(let i=0;i<360&&g.mode==='rolling';i++)step(g);
   assert.equal(g.mode,'ready');
   assert.equal(g.soundEvents.some(e=>e.type==='cup-lip'),false);
-  assert.ok(Math.abs(g.ball.x-miniCup(g).x-.62)<.15);
+  assert.ok(Math.abs(g.ball.x-miniCup(g).x-.82)<.15);
 });
 
 test('the Verdant stream has continuous downhill flow over its rendered channel bed',()=>{
@@ -288,7 +288,7 @@ test('power and accuracy return and repeat',()=>{
 });
 
 test('centered fast putts hop at the cup and only drop if they come down over it',()=>{
-  for(let hole=1;hole<=HOLE_COUNT;hole++)for(const [speed,expected] of [[3.6,'holed'],[6.2,'holed'],[7.5,'rolling']]){
+  for(let hole=1;hole<=HOLE_COUNT;hole++)for(const [speed,expected] of [[3.6,'holed'],[6.2,'holed'],[9.5,'rolling']]){
     const g=createGame(hole);
     enterGreen(g);
     const cup=miniCup(g);

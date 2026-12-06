@@ -61,7 +61,7 @@ test('the right-side bunker catches a playable drive at the requested landing di
 
 test('a shot can first land left of the green and bounce across onto the putting surface',()=>{
  const game=drive();
- const landing=shot(game,'7 iron',-12,course.pin.z,1);
+ const landing=shot(game,'7 iron',-16,course.pin.z,1);
  assert.equal(landing.surface,'Rough');
  assert.ok(landing.x<-8);
  assert.ok(game.mini);

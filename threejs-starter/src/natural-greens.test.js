@@ -18,10 +18,10 @@ for(let h=1;h<=18;h++)test(`Natural green ${h}: shared terrain, four safe pins, 
   const x=ix/10*r.x,z=iz/10*r.z;if(greenFraction(h,x,z)>.9)continue;
   const y=miniHeight(h,x,z),wy=height(c.pin.x+x/F,c.pin.z+z/F,h);assert.ok(Math.abs(y/F+terrainHeight(c.pin.x,c.pin.z,h)-wy)<1e-8);
   assert.equal(lie(c.pin.x+x/F,c.pin.z+z/F,h),'Green');assert.ok(Number.isFinite(y));
-  const s=miniSlope(h,x,z),grade=Math.hypot(s.x,s.z);gentle+=grade<.035;severe+=grade>.06;samples++;
+  const s=miniSlope(h,x,z),grade=Math.hypot(s.x,s.z);gentle+=grade<.035;severe+=grade>.035;assert.ok(grade<.065,`no runaway shelf ${h}: ${grade}`);samples++;
   minimum=Math.min(minimum,y);maximum=Math.max(maximum,y);const color=turfShade(h,x,z),l=color[0]*.2126+color[1]*.7152+color[2]*.0722;minL=Math.min(minL,l);maxL=Math.max(maxL,l);
  }
- assert.ok(maximum-minimum>1,`relief ${h}`);assert.ok(gentle/samples>.2,`resting shelves ${h}`);assert.ok(severe>0,`challenging breaks ${h}`);assert.ok(maxL-minL>.075,`phone contrast ${h}: ${maxL-minL}`);
+ assert.ok(maximum-minimum>1,`relief ${h}`);assert.ok(gentle/samples>.2,`resting areas ${h}`);assert.ok(severe>0,`challenging breaks ${h}`);assert.ok(maxL-minL>.075,`phone contrast ${h}: ${maxL-minL}`);
  for(let layout=0;layout<4;layout++){
   const g=createGame(h);g.layout=layout;const cup=miniCup(g),p=pinFor(g,c),s=miniSlope(h,cup.x,cup.z);
   assert.ok(Math.hypot(s.x,s.z)<.025,`fair pin ${h}/${layout}`);assert.ok(greenFraction(h,cup.x,cup.z)<.76);
