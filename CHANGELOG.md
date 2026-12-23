@@ -1,5 +1,11 @@
 # Changelog
 
+## Natural approach routes
+
+- Reshaped contours on all 18 greens and tuned four pin areas on each. Matched approach shading to putting light and aligned the surrounding terrain with each outline.
+- Fit the putting overview to the real fringe on narrow screens. Added a Woodland Trio option for 13, 14 and 18, last-shot details in the menu and finish feedback for long putts.
+- All 232 tests passed, including two approach lines finishing at least ten feet apart on every hole, 72 pin locations and portrait framing. Production build and release gate passed. Inspected Hole 13 at desktop and phone sizes in the browser. Physical phone testing remains outstanding.
+
 ## December 5, 2026 — Rounded greens and readable putting
 
 - Replaced full-width dividing shelves and amplified transitions with 18 arrangements of broad rounded hills, shoulders, and swales. Kept four safe pin areas per hole and exact approach landing positions.
@@ -8,7 +14,7 @@
 - Brought the address camera closer, corrected its vertical target to follow green height, and added a minimum visible cup size at distant views. Enlarged the close-up cup opening and its capture boundary together so the ball fits more comfortably.
 - Strengthened slope shading and verified phone-sized short/long putts, pull-back input, and slope toggle.
 - Verification: all 230 tests passed, including 72 pin locations and simulated 18-hole play. Production build and release gate passed. Physical phone testing remains outstanding.
-- December 5 release: rounded greens and animated reading aids.
+- Published December 5 as `36f2a3f`. GitHub tests/build/deployment passed; live HTML serves the new assets and animated flow styles.
 
 ## December 2, 2026 — Stronger greens and shared-device rounds
 
@@ -18,7 +24,7 @@
 - Reused full course scenery during putting; corrected forest bounds so trees remain visible when orbiting, and prevented the camera from descending beneath terrain.
 - Resurface saved putting lies without changing their position or score after terrain changes.
 - Verification: 227 automated tests passed, including 72 pin areas, full-course simulated play, and pass-and-play save validation. Production build and release gate passed. Browser checked two-player handoff, phone swing layout, and green scenery/camera. Physical iPhone/Safari testing remains outstanding.
-- Published through the GitHub Pages release workflow.
+- Release pushed to GitHub Pages as 43e19f8 on December 2, 2026.
 
 ## November 30, 2026 — Natural greens
 

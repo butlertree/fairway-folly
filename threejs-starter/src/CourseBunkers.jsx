@@ -1,5 +1,5 @@
 import {PuttingSceneContext} from './putting-scene-context';
-import {greenRotation} from './natural-greens';
+import {greenRotation,greenEdgeGLSL} from './natural-greens';
 import {terrainMeshHeight} from './terrain-mesh';
 import React,{useMemo,useEffect,useContext} from 'react';
 import * as THREE from 'three';
@@ -45,7 +45,7 @@ export function BunkerGroundMaterial({hole,puttingCenter,...props}){const puttin
  if(putting&&!puttingCenter){const c=getCourse(hole),a=greenRotation(hole);shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  vec2 gd=vBunkerWorld-vec2(${c.pin.x.toFixed(8)},${c.pin.z.toFixed(8)});vec2 gq=vec2(gd.x*cos(${a.toFixed(8)})-gd.y*sin(${a.toFixed(8)}),gd.x*sin(${a.toFixed(8)})+gd.y*cos(${a.toFixed(8)}))/vec2(${c.green.rx.toFixed(8)},${c.green.rz.toFixed(8)});
  ${hole===14?'if(gq.y>0.0)gq.y/=.65;':''}
- float ge=${hole<4?'1.0':'1.0+.07*sin(atan(gq.y,gq.x)*3.0)'};if(length(gq)/ge<1.25)discard;`)}
+ float ga=atan(gq.y,gq.x);float ge=${greenEdgeGLSL(hole)};if(length(gq)/ge<1.23)discard;`)}
  if(list.length){
  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\nuniform vec4 uBunkerShape[${list.length}];uniform vec2 uBunkerStyle[${list.length}];`).replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\nfor(int i=0;i<${list.length};i++){vec4 p=uBunkerShape[i];vec2 d=vBunkerWorld-p.xy;if(max(abs(d.x),abs(d.y))>max(p.z,p.w)*1.3)continue;float c=cos(uBunkerStyle[i].x),s=sin(uBunkerStyle[i].x);vec2 q=vec2(d.x*c+d.y*s,-d.x*s+d.y*c)/p.zw;float a=atan(q.y,q.x),seed=uBunkerStyle[i].y;float profile=1.0+.055*sin(a*3.0+seed)+.035*cos(a*2.0-seed);if(length(q)/profile<1.12)discard;}`);
  }

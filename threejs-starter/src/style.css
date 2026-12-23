@@ -150,3 +150,8 @@ nav{align-items:center}.hole-choice{margin:0}.hole-choice select{font-family:inh
 
 .screen-markers .slope-toggle{pointer-events:auto;position:absolute;bottom:82px;right:12px;padding:8px 10px;font-size:11px;background:#fffbeded;color:#244c37;border-radius:10px;min-height:36px}
 .slope-key{position:absolute;right:14px;bottom:65px;font-size:10px;color:#183f2d;background:#fffbedc9;border-radius:5px;padding:2px 5px}
+.outing-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+.outing-choice button{padding:10px 4px;font-weight:700;line-height:1.3}
+.outing-choice small{display:block;font-size:12px;font-weight:500;margin-top:3px}
+.outing-choice button[aria-pressed=true]{background:#e1ebd4;border-color:#38684c;box-shadow:inset 0 0 0 1px #38684c}
+.last-full-shot{padding:8px 10px;max-width:230px;font-size:13px;line-height:1.5;color:#234638;background:#edf1df;border-radius:10px}

@@ -53,3 +53,55 @@ test('phone and desktop cameras keep the rolling ball and cup visible across all
  for(let i=0;i<800&&g.mini&&g.mode==='rolling';i++){step(g);if(!g.mini)break;if(i%20)continue;const pose=puttingCameraPose(g,aspect),camera=new PerspectiveCamera(45,aspect,.1,2000);camera.position.set(...keepPuttingBallVisible(pose.position,pose.target,g.ball,aspect));camera.lookAt(new Vector3(...pose.target));camera.updateMatrixWorld();for(const p of [g.ball,{x:cup.x,y:miniHeight(hole,cup.x,cup.z),z:cup.z}]){const v=new Vector3(p.x,p.y,p.z).project(camera);assert.ok(Math.abs(v.x)<.81&&Math.abs(v.y)<.81&&v.z<1,`framing ${hole}`);}}
  }
 });
+
+import {naturalRoutes,playNaturalShot} from './natural-test-helpers.js';
+import {blendGreenTurf} from './turf-palette.js';
+import {Color} from 'three';
+
+test('every hole accepts two different approach lines and shows consistent terrain light',()=>{
+ for(let hole=1;hole<=18;hole++){
+  const route=naturalRoutes[hole],base=createGame(hole);
+  for(const shot of route.slice(0,-1))playNaturalShot(base,shot);
+  const [club,x,z,power]=route.at(-1);
+  const dx=x-base.ball.x,dz=base.ball.z-z;
+  const angle=Math.atan2(dx,dz),range=Math.hypot(dx,dz);
+  const finishes=[];
+  for(const offset of [0,4,-4,8,-8,12,-12]){
+   const trial=structuredClone(base);
+   playNaturalShot(trial,[club,x,z,power,0,angle+Math.atan2(offset,range)]);
+   if(!trial.mini||trial.strokes!==base.strokes+1)continue;
+   const ball=trial.ball;
+   if(finishes.some(p=>Math.hypot(p.x-ball.x,p.z-ball.z)<10))continue;
+   finishes.push(ball);
+   if(finishes.length===2)break;
+  }
+  assert.equal(finishes.length,2,'distinct landing areas on '+hole);
+  const r=greenRadii(hole),samples=[];
+  for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
+   const x=i*r.x/10,z=j*r.z/10,color=new Color();
+   blendGreenTurf(color,greenFraction(hole,x,z),hole,x/F,z/F);
+   samples.push({far:color.g,near:turfShade(hole,x,z)[1]});
+  }
+  samples.sort((a,b)=>a.far-b.far);
+  const bright=samples.at(-1),dark=samples[0];
+  assert.ok(bright.far-dark.far>.05&&bright.near>dark.near,'matching crest and shadow on '+hole);
+ }
+});
+
+import {overviewCamera} from './overview-camera.js';
+
+test('phone overview frames the entire irregular fringe on all eighteen holes',()=>{
+ for(const [w,h] of [[360,800],[390,844]])for(let hole=1;hole<=18;hole++){
+  const pose=overviewCamera({hole,mini:true},w,h);
+  assert.ok(pose.distance<1800);
+  const camera=new PerspectiveCamera(45,w/h,.1,3500);
+  camera.position.set(...pose.position);
+  camera.lookAt(...pose.target);
+  camera.setViewOffset(w,h,pose.viewOffsetX,pose.viewOffsetY,w,h);
+  camera.updateMatrixWorld();
+  for(const {x,z} of naturalOutline(hole)){
+   const p=new Vector3(x,miniHeight(hole,x,z),z).project(camera);
+   assert.ok(Math.abs(p.x)<.96&&Math.abs(p.y)<.85,'fringe on '+hole);
+  }
+ }
+});
