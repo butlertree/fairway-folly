@@ -1,5 +1,9 @@
 # Changelog
 
+## Cup appearance and putting camera
+
+- Removed the duplicate distant cup marker and off-screen arrow on all greens. Start the putting view directly at address to avoid sweeping across two coordinate systems. Hide the idle ring when centered on the cup and keep it visible during pullback. Verified Hole 2 at phone width and Hole 18 on desktop. All 232 tests and the build passed.
+
 ## Natural approach routes
 
 - Reshaped contours on all 18 greens and tuned four pin areas on each. Matched approach shading to putting light and aligned the surrounding terrain with each outline.

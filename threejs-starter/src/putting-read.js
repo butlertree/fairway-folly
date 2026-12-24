@@ -16,5 +16,5 @@ export function markerPlacement(ndc,width,height){
  const rawX=(ndc.x*.5+.5)*width,rawY=(-ndc.y*.5+.5)*height;
  const behind=ndc.z>1||ndc.z< -1;
  const x=Math.max(26,Math.min(width-26,behind?width-rawX:rawX)),y=Math.max(110,Math.min(height-100,behind?height-rawY:rawY));
- return {x,y,visible:!behind,onScreen:!behind&&rawX>=26&&rawX<=width-26&&rawY>=110&&rawY<=height-100,angle:Math.atan2(rawY-height/2,rawX-width/2)*180/Math.PI};
+ return {x,y,visible:!behind,onScreen:!behind&&rawX>=26&&rawX<=width-26&&rawY>=110&&rawY<=height-100};
 }
